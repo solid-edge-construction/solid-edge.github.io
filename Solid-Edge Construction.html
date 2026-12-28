@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solid-Edge Construction | Build. Supply. Transform.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#ffc107; --gold-bright:#ffd966; --gold-dim:#b8860b;
+  --bg:#080b0c; --bg-soft:#0f1416; --card:#131a1d;
+  --text:#eaeef2; --muted:#93a6ad; --line:rgba(255,255,255,.08);
+}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Inter',sans-serif; overflow-x:hidden;
+  scroll-behavior:smooth; line-height:1.6;
+}
+/* cinematic grain */
+body::after{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  opacity:.22; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+}
+h1,h2,h3,h4,.display{font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:-.02em}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+.container{max-width:1400px;margin:0 auto;padding:0 2rem}
+section{padding:7rem 0;position:relative}
+
+/* ============ SCROLL PROGRESS ============ */
+#progress{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--gold),var(--gold-bright));
+  z-index:10000;box-shadow:0 0 12px var(--gold);
+}
+
+/* ============ NAVBAR ============ */
+header{
+  position:fixed;top:0;left:0;width:100%;z-index:1000;
+  transition:all .45s cubic-bezier(.2,.9,.4,1);
+  padding:1.4rem 0;
+}
+header.scrolled{
+  padding:.6rem 0;background:rgba(8,11,12,.86);
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:.7rem;font-family:'Space Grotesk';font-weight:700;font-size:1.35rem;letter-spacing:.02em}
+.logo-mark{
+  width:42px;height:42px;display:grid;place-items:center;flex-shrink:0;
+  background:linear-gradient(145deg,var(--gold),#e6a800);
+  color:#0a0a0a;font-size:1.2rem;border-radius:10px;
+  box-shadow:0 0 22px rgba(255,193,7,.4);
+  transform:rotate(-6deg);transition:transform .5s;
+}
+.logo:hover .logo-mark{transform:rotate(0deg) scale(1.05)}
+.logo em{color:var(--gold);font-style:normal}
+.nav-links{display:flex;gap:2.2rem;align-items:center;list-style:none}
+.nav-links a{
+  font-size:.9rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;
+  color:#c7d4d9;position:relative;padding:.3rem 0;transition:color .3s;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:0;left:0;height:2px;width:0;
+  background:var(--gold);transition:width .35s;box-shadow:0 0 8px var(--gold);
+}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{
+  padding:.65rem 1.6rem;border-radius:40px;background:var(--gold);color:#0a0a0a;
+  font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;
+  transition:all .35s;box-shadow:0 8px 22px -8px rgba(255,193,7,.6);
+}
+.nav-cta:hover{background:var(--gold-bright);transform:translateY(-2px)}
+.burger{display:none;background:none;border:none;color:#fff;font-size:1.6rem;cursor:pointer}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;height:100vh;min-height:720px;display:flex;
+  align-items:center;justify-content:center;text-align:center;overflow:hidden;
+}
+.hero-bg{position:absolute;inset:0;z-index:0;background:
+  radial-gradient(1200px 600px at 70% 20%, rgba(255,193,7,.13), transparent 60%),
+  radial-gradient(900px 500px at 20% 80%, rgba(0,120,140,.18), transparent 60%),
+  linear-gradient(160deg,#0a1113 0%,#0e1c1e 45%,#080b0c 100%);
+}
+.hero-bg::before{
+  content:'';position:absolute;inset:0;opacity:.5;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 10px);
+  animation:slideStripes 30s linear infinite;
+}
+@keyframes slideStripes{to{background-position:400px 400px}}
+/* crane silhouette built with CSS */
+.crane{
+  position:absolute;bottom:0;right:8%;width:520px;height:75%;opacity:.16;z-index:0;
+  pointer-events:none;
+}
+.crane .mast{position:absolute;left:40%;bottom:0;width:12px;height:100%;background:var(--gold)}
+.crane .jib{position:absolute;left:40%;top:0;width:320px;height:10px;background:var(--gold);transform-origin:0 50%}
+.crane .cable{position:absolute;left:72%;top:0;width:2px;height:40%;background:var(--gold)}
+.crane .hook{position:absolute;left:calc(72% - 8px);top:40%;width:18px;height:18px;border:3px solid var(--gold);border-radius:3px}
+.hero-content{position:relative;z-index:5;padding:0 2rem;max-width:1150px;animation:heroIn 1.8s cubic-bezier(.25,.46,.45,.94)}
+@keyframes heroIn{0%{opacity:0;transform:scale(1.06) translateY(25px);filter:blur(8px)}100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:.6rem;
+  padding:.5rem 1.4rem;border:1px solid rgba(255,193,7,.35);border-radius:40px;
+  background:rgba(255,193,7,.07);color:var(--gold);font-size:.78rem;font-weight:600;
+  letter-spacing:.22em;text-transform:uppercase;margin-bottom:2rem;backdrop-filter:blur(6px);
+}
+.hero-kicker i{font-size:.8rem}
+.hero h1{
+  font-size:clamp(3rem,11vw,7.2rem);line-height:1.02;font-weight:700;
+  text-transform:uppercase;color:#fff;
+  text-shadow:0 12px 40px rgba(0,0,0,.8),0 0 60px rgba(255,193,7,.25);
+  letter-spacing:.03em;
+}
+.hero h1 .gold{color:var(--gold);display:block}
+.hero h1 .sub{
+  display:block;font-size:.28em;font-weight:300;letter-spacing:.55em;
+  color:#cfe0e4;margin-top:1.2rem;text-transform:uppercase;
+}
+.hero-tagline{
+  margin:2.2rem auto 2.8rem;max-width:720px;font-size:clamp(1rem,1.7vw,1.25rem);
+  color:#b9cbd1;font-weight:300;line-height:1.7;
+}
+.hero-cta{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:.7rem;padding:1.05rem 2.5rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:.09em;font-size:.88rem;
+  border-radius:50px;transition:all .4s cubic-bezier(.2,.9,.4,1);cursor:pointer;
+  border:2px solid transparent;position:relative;overflow:hidden;
+}
+.btn-primary{background:var(--gold);color:#0a0a0a;border-color:var(--gold);box-shadow:0 12px 28px -8px rgba(255,193,7,.55)}
+.btn-primary:hover{background:var(--gold-bright);transform:translateY(-4px) scale(1.02);box-shadow:0 22px 36px -10px rgba(255,193,7,.65)}
+.btn-outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-4px);background:rgba(255,193,7,.06)}
+.scroll-hint{
+  position:absolute;bottom:2.2rem;left:50%;transform:translateX(-50%);z-index:5;
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  color:var(--muted);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;
+}
+.scroll-hint .line{width:1px;height:48px;background:linear-gradient(var(--gold),transparent);animation:pulseLine 2s ease-in-out infinite}
+@keyframes pulseLine{0%,100%{opacity:.3;transform:scaleY(.7)}50%{opacity:1;transform:scaleY(1)}}
+
+/* ============ STATS ============ */
+.stats-band{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:3.5rem 0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;text-align:center}
+.stat h3{font-size:clamp(2.2rem,4vw,3.4rem);color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.stat p{font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:.3rem}
+
+/* ============ SECTION HEADERS ============ */
+.sec-head{margin-bottom:3.8rem;max-width:820px}
+.sec-tag{
+  display:inline-flex;align-items:center;gap:.6rem;color:var(--gold);
+  font-size:.75rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;margin-bottom:1rem;
+}
+.sec-tag::before{content:'';width:34px;height:2px;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.sec-head h2{font-size:clamp(2.2rem,4.6vw,3.6rem);line-height:1.1;color:#fff;margin-bottom:1rem}
+.sec-head p{color:var(--muted);font-size:1.08rem;font-weight:300;max-width:680px}
+
+/* ============ SERVICES (CORE 3 + extras) ============ */
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem}
+.service-card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:2.4rem 2rem;position:relative;overflow:hidden;
+  transition:transform .5s cubic-bezier(.2,.9,.4,1),border-color .4s,box-shadow .5s;
+}
+.service-card::before{
+  content:'';position:absolute;top:0;left:0;width:100%;height:3px;
+  background:linear-gradient(90deg,var(--gold),transparent);
+  transform:scaleX(0);transform-origin:left;transition:transform .55s;
+}
+.service-card:hover{transform:translateY(-10px);border-color:rgba(255,193,7,.45);box-shadow:0 30px 60px -30px rgba(0,0,0,.9),0 0 40px -12px rgba(255,193,7,.25)}
+.service-card:hover::before{transform:scaleX(1)}
+.service-icon{
+  width:64px;height:64px;display:grid;place-items:center;font-size:1.6rem;
+  color:var(--gold);background:rgba(255,193,7,.08);border:1px solid rgba(255,193,7,.25);
+  border-radius:14px;margin-bottom:1.6rem;transition:all .45s;
+}
+.service-card:hover .service-icon{background:var(--gold);color:#0a0a0a;transform:rotate(-6deg) scale(1.05);box-shadow:0 0 28px rgba(255,193,7,.5)}
+.service-card h3{font-size:1.4rem;color:#fff;margin-bottom:.8rem}
+.service-card p{color:var(--muted);font-size:.95rem;font-weight:300;margin-bottom:1.3rem}
+.service-list{list-style:none;display:flex;flex-direction:column;gap:.55rem}
+.service-list li{display:flex;align-items:flex-start;gap:.6rem;font-size:.86rem;color:#b9cbd1}
+.service-list i{color:var(--gold);font-size:.75rem;margin-top:.35rem}
+.service-card .badge{
+  position:absolute;top:1.4rem;right:1.4rem;font-size:.65rem;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
+  padding:.3rem .7rem;border:1px solid rgba(255,193,7,.35);border-radius:30px;
+  background:rgba(255,193,7,.06);
+}
+
+/* ============ WHY US ============ */
+.why-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:3.5rem;align-items:center}
+.why-list{display:flex;flex-direction:column;gap:1.4rem}
+.why-item{
+  display:flex;gap:1.2rem;padding:1.4rem 1.6rem;background:rgba(255,255,255,.02);
+  border:1px solid var(--line);border-radius:14px;transition:all .4s;
+}
+.why-item:hover{border-color:rgba(255,193,7,.35);background:rgba(255,193,7,.03);transform:translateX(8px)}
+.why-num{
+  font-family:'Space Grotesk';font-size:1.4rem;font-weight:700;color:var(--gold);
+  flex-shrink:0;width:44px;height:44px;display:grid;place-items:center;
+  border:1px solid rgba(255,193,7,.3);border-radius:10px;background:rgba(255,193,7,.05);
+}
+.why-item h4{color:#fff;font-size:1.05rem;margin-bottom:.25rem}
+.why-item p{color:var(--muted);font-size:.88rem;font-weight:300}
+.why-visual{
+  position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);
+  aspect-ratio:4/5;background:
+    radial-gradient(600px 400px at 30% 20%, rgba(255,193,7,.16), transparent 65%),
+    linear-gradient(145deg,#101a1d,#0a1113);
+  display:flex;align-items:flex-end;padding:2.2rem;
+}
+.why-visual::before{
+  content:'';position:absolute;inset:0;
+  background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.03) 0 1px,transparent 1px 16px);
+}
+.why-visual .quote{position:relative;z-index:2}
+.why-visual .quote p{font-family:'Space Grotesk';font-size:1.35rem;color:#fff;line-height:1.45;font-weight:500}
+.why-visual .quote span{display:block;margin-top:1.2rem;color:var(--gold);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+
+/* ============ FOUNDER ============ */
+.founder{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.founder-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:4rem;align-items:center}
+.founder-photo{
+  position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5;
+  background:
+    radial-gradient(500px 350px at 50% 15%, rgba(255,193,7,.22), transparent 70%),
+    linear-gradient(160deg,#142125,#0a1012);
+  border:1px solid rgba(255,193,7,.22);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1rem;box-shadow:0 40px 80px -40px #000;
+}
+.founder-photo .avatar{
+  width:130px;height:130px;border-radius:50%;display:grid;place-items:center;
+  font-family:'Space Grotesk';font-size:3rem;font-weight:700;color:#0a0a0a;
+  background:linear-gradient(145deg,var(--gold),#e6a800);
+  box-shadow:0 0 50px rgba(255,193,7,.45);
+}
+.founder-photo .name{font-family:'Space Grotesk';font-size:1.5rem;color:#fff;font-weight:600}
+.founder-photo .role{font-size:.78rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.founder-info .sec-tag{margin-bottom:1rem}
+.founder-info h2{font-size:clamp(2rem,4vw,3.2rem);color:#fff;line-height:1.1;margin-bottom:1.2rem}
+.founder-info .lead{color:#c2d2d7;font-size:1.05rem;font-weight:300;margin-bottom:1.8rem;line-height:1.8}
+.founder-info .quote-box{
+  border-left:3px solid var(--gold);padding:1rem 1.6rem;margin-bottom:1.8rem;
+  background:rgba(255,193,7,.05);border-radius:0 12px 12px 0;
+  font-style:italic;color:#dde8eb;font-size:1rem;
+}
+.founder-meta{display:flex;gap:2.5rem;flex-wrap:wrap}
+.founder-meta div span{display:block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem}
+.founder-meta div strong{color:var(--gold);font-size:1rem;font-weight:600}
+
+/* ============ PROCESS ============ */
+.process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem}
+.process-step{
+  position:relative;padding:2.2rem 1.6rem;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;transition:all .45s;
+}
+.process-step:hover{transform:translateY(-8px);border-color:rgba(255,193,7,.4)}
+.process-step .step-num{
+  font-family:'Space Grotesk';font-size:3rem;font-weight:700;color:rgba(255,193,7,.18);
+  line-height:1;margin-bottom:.8rem;transition:color .4s;
+}
+.process-step:hover .step-num{color:var(--gold)}
+.process-step h4{color:#fff;font-size:1.1rem;margin-bottom:.6rem}
+.process-step p{color:var(--muted);font-size:.85rem;font-weight:300}
+
+/* ============ PROJECTS ============ */
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.project{
+  position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3;
+  border:1px solid var(--line);cursor:pointer;transition:transform .5s cubic-bezier(.2,.9,.4,1),box-shadow .5s;
+  background:linear-gradient(150deg,#101a1d,#0a1113);
+}
+.project:hover{transform:scale(1.02);box-shadow:0 40px 70px -30px #000,0 0 40px -12px rgba(255,193,7,.2)}
+.project::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(400px 300px at 80% 10%,rgba(255,193,7,.18),transparent 60%),
+             repeating-linear-gradient(30deg,rgba(255,255,255,.025) 0 2px,transparent 2px 14px);
+}
+.project .overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:1.8rem;background:linear-gradient(to top,rgba(8,11,12,.94) 10%,rgba(8,11,12,.2) 65%,transparent);
+  z-index:2;
+}
+.project .overlay span{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:.4rem}
+.project .overlay h4{color:#fff;font-size:1.2rem;margin-bottom:.2rem}
+.project .overlay p{color:var(--muted);font-size:.8rem;font-weight:300}
+.project .icon-watermark{
+  position:absolute;top:1.4rem;right:1.4rem;font-size:1.8rem;color:rgba(255,193,7,.35);z-index:2;
+}
+
+/* ============ TESTIMONIALS ============ */
+.testimonials{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.testi-card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2rem;
+  transition:all .4s;
+}
+.testi-card:hover{border-color:rgba(255,193,7,.35);transform:translateY(-6px)}
+.stars{color:var(--gold);font-size:.85rem;margin-bottom:1rem;letter-spacing:.15em}
+.testi-card p{color:#c2d2d7;font-size:.95rem;font-weight:300;font-style:italic;margin-bottom:1.4rem;line-height:1.7}
+.testi-author{display:flex;align-items:center;gap:.9rem}
+.testi-author .init{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,193,7,.12);border:1px solid rgba(255,193,7,.3);color:var(--gold);
+  font-weight:700;font-size:.9rem;flex-shrink:0;
+}
+.testi-author h5{color:#fff;font-size:.92rem;margin-bottom:.1rem}
+.testi-author span{color:var(--muted);font-size:.75rem;letter-spacing:.08em}
+
+/* ============ CONTACT ============ */
+.contact-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:3.5rem}
+.contact-info{display:flex;flex-direction:column;gap:1.4rem}
+.contact-item{
+  display:flex;gap:1.1rem;padding:1.4rem 1.6rem;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;transition:all .4s;
+}
+.contact-item:hover{border-color:rgba(255,193,7,.4);transform:translateX(6px)}
+.contact-item .ci{
+  width:48px;height:48px;flex-shrink:0;display:grid;place-items:center;border-radius:12px;
+  background:rgba(255,193,7,.08);border:1px solid rgba(255,193,7,.25);color:var(--gold);font-size:1.1rem;
+}
+.contact-item h4{color:#fff;font-size:.95rem;margin-bottom:.25rem;letter-spacing:.02em}
+.contact-item p, .contact-item a{color:var(--muted);font-size:.9rem;font-weight:300}
+.contact-item a:hover{color:var(--gold)}
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2.4rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.form-group{margin-bottom:1.2rem}
+.form-group label{display:block;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;font-weight:600}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;padding:.95rem 1.1rem;background:#0b1113;border:1px solid var(--line);
+  border-radius:10px;color:#fff;font-family:'Inter',sans-serif;font-size:.92rem;
+  transition:border-color .3s,box-shadow .3s;outline:none;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,193,7,.12);
+}
+.form-group textarea{resize:vertical;min-height:120px}
+.form-card .btn{width:100%;justify-content:center;margin-top:.4rem;border:none}
+.form-status{margin-top:1rem;font-size:.88rem;color:var(--gold);min-height:1.2rem;text-align:center}
+
+/* ============ FOOTER ============ */
+footer{background:#060909;border-top:1px solid var(--line);padding:4.5rem 0 2rem}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.footer-brand .logo{margin-bottom:1.2rem}
+.footer-brand p{color:var(--muted);font-size:.9rem;font-weight:300;max-width:320px;line-height:1.7}
+.footer-social{display:flex;gap:.8rem;margin-top:1.4rem}
+.footer-social a{
+  width:40px;height:40px;display:grid;place-items:center;border-radius:10px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);color:#c7d4d9;
+  transition:all .35s;font-size:.95rem;
+}
+.footer-social a:hover{background:var(--gold);color:#0a0a0a;border-color:var(--gold);transform:translateY(-3px)}
+.footer-col h5{color:#fff;font-size:.82rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:1.3rem;font-weight:700}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:.7rem}
+.footer-col a{color:var(--muted);font-size:.88rem;font-weight:300;transition:color .3s}
+.footer-col a:hover{color:var(--gold)}
+.footer-bottom{
+  border-top:1px solid var(--line);padding-top:1.8rem;
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.footer-bottom p{color:#6b7f86;font-size:.82rem}
+.footer-bottom span{color:var(--gold)}
+
+/* ============ FLOATING WHATSAPP / BACK TO TOP ============ */
+.float-btns{position:fixed;bottom:2rem;right:2rem;z-index:900;display:flex;flex-direction:column;gap:.9rem}
+.float-btn{
+  width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+  font-size:1.3rem;cursor:pointer;transition:all .4s;border:none;
+  box-shadow:0 12px 30px -8px rgba(0,0,0,.7);
+}
+.float-wa{background:#25d366;color:#fff}
+.float-wa:hover{transform:scale(1.1) translateY(-3px);box-shadow:0 16px 34px -6px rgba(37,211,102,.6)}
+.float-top{
+  background:var(--gold);color:#0a0a0a;opacity:0;visibility:hidden;transform:translateY(10px);
+}
+.float-top.show{opacity:1;visibility:visible;transform:translateY(0)}
+.float-top:hover{background:var(--gold-bright);transform:translateY(-4px)}
+
+/* ============ REVEAL ANIMATIONS ============ */
+.reveal{opacity:0;transform:translateY(38px);transition:opacity .9s cubic-bezier(.2,.9,.4,1),transform .9s cubic-bezier(.2,.9,.4,1)}
+.reveal.active{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.12s}
+.reveal-delay-2{transition-delay:.24s}
+.reveal-delay-3{transition-delay:.36s}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1080px){
+  .services-grid{grid-template-columns:repeat(2,1fr)}
+  .process-grid{grid-template-columns:repeat(2,1fr)}
+  .projects-grid{grid-template-columns:repeat(2,1fr)}
+  .testi-grid{grid-template-columns:1fr}
+  .founder-wrap{grid-template-columns:1fr;gap:2.5rem}
+  .founder-photo{max-width:420px;margin:0 auto}
+  .why-grid{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:820px){
+  .nav-links{
+    position:fixed;top:0;right:-100%;width:78%;max-width:340px;height:100vh;
+    background:rgba(8,11,12,.98);backdrop-filter:blur(20px);
+    flex-direction:column;justify-content:center;gap:2.4rem;
+    transition:right .5s cubic-bezier(.2,.9,.4,1);border-left:1px solid var(--line);
+  }
+  .nav-links.open{right:0}
+  .nav-links a{font-size:1.05rem}
+  .burger{display:block;z-index:1100}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:2.5rem}
+  .services-grid{grid-template-columns:1fr}
+  .projects-grid{grid-template-columns:1fr}
+  .process-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  section{padding:5rem 0}
+  .crane{display:none}
+}
+@media(max-width:520px){
+  .container{padding:0 1.3rem}
+  .hero h1{font-size:2.6rem}
+  .hero-tagline{font-size:.95rem}
+  .btn{padding:.9rem 1.8rem;font-size:.8rem;width:100%;justify-content:center}
+  .hero-cta{flex-direction:column;width:100%}
+  .footer-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr;gap:1.8rem}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- ================= HEADER ================= -->
+<header id="header">
+  <div class="container nav">
+    <a href="#home" class="logo">
+      <span class="logo-mark"><i class="fas fa-hard-hat"></i></span>
+      Solid<em>-Edge</em>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#why">Why Us</a></li>
+      <li><a href="#founder">Founder</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact" class="nav-cta">Get Quote</a></li>
+    </ul>
+    <button class="burger" id="burger" aria-label="Menu"><i class="fas fa-bars"></i></button>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="crane">
+    <div class="mast"></div>
+    <div class="jib"></div>
+    <div class="cable"></div>
+    <div class="hook"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-kicker"><i class="fas fa-bolt"></i> Building Since Day One</div>
+    <h1>
+      Solid-Edge
+      <span class="gold">Construction</span>
+      <span class="sub">Deal · Supply · Transform</span>
+    </h1>
+    <p class="hero-tagline">
+      We don't just build structures — we deliver complete construction solutions. From material dealing and trusted labour supply to premium paint, POP and interior finishing, Solid-Edge is your single point of strength.
+    </p>
+    <div class="hero-cta">
+      <a href="#contact" class="btn btn-primary"><i class="fas fa-file-signature"></i> Get a Free Quote</a>
+      <a href="#services" class="btn btn-outline"><i class="fas fa-compass"></i> Explore Services</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="line"></div>
+  </div>
+</section>
+
+<!-- ================= STATS ================= -->
+<div class="stats-band">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat reveal"><h3><span class="counter" data-target="450">0</span>+</h3><p>Projects Delivered</p></div>
+      <div class="stat reveal reveal-delay-1"><h3><span class="counter" data-target="300">0</span>+</h3><p>Skilled Labourers</p></div>
+      <div class="stat reveal reveal-delay-2"><h3><span class="counter" data-target="12">0</span>+</h3><p>Years Experience</p></div>
+      <div class="stat reveal reveal-delay-3"><h3><span class="counter" data-target="98">0</span>%</h3><p>Client Satisfaction</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SERVICES ================= -->
+<section id="services">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-tag">What We Do</div>
+      <h2>Complete Construction,<br>Under One Roof.</h2>
+      <p>Three core strengths, endless capability. Whatever your project needs — materials, manpower, or finishing — Solid-Edge delivers it with precision and accountability.</p>
+    </div>
+    <div class="services-grid">
+
+      <!-- CORE 1: DEALING -->
+      <div class="service-card reveal">
+        <span class="badge">Core Service</span>
+        <div class="service-icon"><i class="fas fa-handshake"></i></div>
+        <h3>Dealing</h3>
+        <p>End-to-end construction material dealing with transparent pricing, verified sourcing and dependable delivery to your site.</p>
+        <ul class="service-list">
+          <li><i class="fas fa-circle"></i> Cement, steel, bricks & aggregates</li>
+          <li><i class="fas fa-circle"></i> Tiles, sanitary & plumbing supplies</li>
+          <li><i class="fas fa-circle"></i> Bulk procurement & vendor coordination</li>
+          <li><i class="fas fa-circle"></i> On-time site delivery & billing</li>
+        </ul>
+      </div>
+
+      <!-- CORE 2: LABOUR SUPPLIER -->
+      <div class="service-card reveal reveal-delay-1">
+        <span class="badge">Core Service</span>
+        <div class="service-icon"><i class="fas fa-people-carry-box"></i></div>
+        <h3>Labour Supplier</h3>
+        <p>A large, verified and skilled workforce ready to deploy — reliable hands that keep your project on schedule and on budget.</p>
+        <ul class="service-list">
+          <li><i class="fas fa-circle"></i> Masons, carpenters, painters & helpers</li>
+          <li><i class="fas fa-circle"></i> Electricians & plumbers on demand</li>
+          <li><i class="fas fa-circle"></i> Daily-wage & contract-based supply</li>
+          <li><i class="fas fa-circle"></i> Supervised, background-checked teams</li>
+        </ul>
+      </div>
+
+      <!-- CORE 3: PAINT / POP / INTERIOR -->
+      <div class="service-card reveal reveal-delay-2">
+        <span class="badge">Core Service</span>
+        <div class="service-icon"><i class="fas fa-paint-roller"></i></div>
+        <h3>Paint, POP & Interior</h3>
+        <p>Finishing that transforms a building into a home. Premium paints, designer POP and full interior execution.</p>
+        <ul class="service-list">
+          <li><i class="fas fa-circle"></i> Interior & exterior painting</li>
+          <li><i class="fas fa-circle"></i> POP false ceilings & wall design</li>
+          <li><i class="fas fa-circle"></i> Modular & custom interior work</li>
+          <li><i class="fas fa-circle"></i> Texture, wallpaper & decorative finishes</li>
+        </ul>
+      </div>
+
+      <!-- EXTRA 1 -->
+      <div class="service-card reveal">
+        <div class="service-icon"><i class="fas fa-drafting-compass"></i></div>
+        <h3>Design & Planning</h3>
+        <p>Architectural drawings, 3D visualisation and structural planning before a single brick is laid.</p>
+        <ul class="service-list">
+          <li><i class="fas fa-circle"></i> 2D floor plans & 3D renders</li>
+          <li><i class="fas fa-circle"></i> Structural & estimation reports</li>
+          <li><i class="fas fa-circle"></i> Municipal approval support</li>
+        </ul>
+      </div>
+
+      <!-- EXTRA 2 -->
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-icon"><i class="fas fa-trowel-bricks"></i></div>
+        <h3>Civil Construction</h3>
+        <p>From foundation to finishing — full civil execution for residential, commercial and renovation projects.</p>
+        <ul class="service-list">
+          <li><i class="fas fa-circle"></i> Foundation, RCC & brickwork</li>
+          <li><i class="fas fa-circle"></i> Plastering, waterproofing & flooring</li>
+          <li><i class="fas fa-circle"></i> Renovation & structural repair</li>
+        </ul>
+      </div>
+
+      <!-- EXTRA 3 -->
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-icon"><i class="fas fa-helmet-safety"></i></div>
+        <h3>Project Management</h3>
+        <p>One accountable point of contact supervising quality, safety, timeline and cost from start to handover.</p>
+        <ul class="service-list">
+          <li><i class="fas fa-circle"></i> Site supervision & scheduling</li>
+          <li><i class="fas fa-circle"></i> Quality & safety compliance</li>
+          <li><i class="fas fa-circle"></i> Transparent progress reporting</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY US ================= -->
+<section id="why" style="background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="container">
+    <div class="why-grid">
+      <div>
+        <div class="sec-head reveal" style="margin-bottom:2.4rem">
+          <div class="sec-tag">Why Solid-Edge</div>
+          <h2>Built on Trust.<br>Driven by Quality.</h2>
+          <p>We combine local expertise with disciplined execution — so your project never stalls, and never surprises you.</p>
+        </div>
+        <div class="why-list">
+          <div class="why-item reveal">
+            <div class="why-num">01</div>
+            <div><h4>Single Point of Contact</h4><p>Materials, labour and finishing handled by one team — zero coordination chaos.</p></div>
+          </div>
+          <div class="why-item reveal reveal-delay-1">
+            <div class="why-num">02</div>
+            <div><h4>Transparent Pricing</h4><p>Clear quotations, itemised billing and no hidden charges — ever.</p></div>
+          </div>
+          <div class="why-item reveal reveal-delay-2">
+            <div class="why-num">03</div>
+            <div><h4>Skilled & Verified Workforce</h4><p>Experienced labourers who show up on time and work to standard.</p></div>
+          </div>
+          <div class="why-item reveal reveal-delay-3">
+            <div class="why-num">04</div>
+            <div><h4>On-Time Delivery</h4><p>Deadlines are commitments. We plan backwards from your handover date.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="why-visual reveal">
+        <div class="quote">
+          <p>“We treat every site like it's our own home — because someone is going to live in what we build.”</p>
+          <span>— Amjad Ali, Founder</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOUNDER ================= -->
+<section class="founder" id="founder">
+  <div class="container">
+    <div class="founder-wrap">
+      <div class="founder-photo reveal">
+        <div class="avatar">AA</div>
+        <div class="name">Amjad Ali</div>
+        <div class="role">Founder & Managing Director</div>
+      </div>
+      <div class="founder-info reveal reveal-delay-1">
+        <div class="sec-tag">Leadership</div>
+        <h2>Meet the Man Behind<br>Solid-Edge Construction.</h2>
+        <p class="lead">
+          Amjad Ali founded Solid-Edge with one clear vision: make quality construction simple, honest and accessible. Starting from material dealing, he built the business the right way — one satisfied client at a time — and expanded into labour supply and full interior finishing.
+        </p>
+        <div class="quote-box">
+          “I believe construction is not just about concrete and paint. It's about trust. When a family hands us their savings, we owe them perfection.”
+        </div>
+        <div class="founder-meta">
+          <div><span>Founded</span><strong>Solid-Edge Construction</strong></div>
+          <div><span>Specialisation</span><strong>Dealing · Labour · Interiors</strong></div>
+          <div><span>Mission</span><strong>Build Better, Every Time</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROCESS ================= -->
+<section id="process">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-tag">How We Work</div>
+      <h2>From First Call<br>to Final Handover.</h2>
+      <p>A clear, four-step process that keeps you informed and in control at every stage.</p>
+    </div>
+    <div class="process-grid">
+      <div class="process-step reveal">
+        <div class="step-num">01</div>
+        <h4>Consultation</h4>
+        <p>We listen to your needs, visit the site and understand your budget and timeline.</p>
+      </div>
+      <div class="process-step reveal reveal-delay-1">
+        <div class="step-num">02</div>
+        <h4>Planning & Quote</h4>
+        <p>You receive a detailed, itemised proposal covering materials, labour and finishing.</p>
+      </div>
+      <div class="process-step reveal reveal-delay-2">
+        <div class="step-num">03</div>
+        <h4>Execution</h4>
+        <p>Our supervised teams get to work — with scheduled updates and quality checks.</p>
+      </div>
+      <div class="process-step reveal reveal-delay-3">
+        <div class="step-num">04</div>
+        <h4>Handover</h4>
+        <p>Final inspection, cleanup and handover — backed by our post-project support.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROJECTS ================= -->
+<section id="projects" style="background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-tag">Our Work</div>
+      <h2>Recent Projects.</h2>
+      <p>A glimpse of the homes, offices and interiors we've delivered with precision.</p>
+    </div>
+    <div class="projects-grid">
+      <div class="project reveal">
+        <i class="fas fa-house-chimney icon-watermark"></i>
+        <div class="overlay"><span>Residential</span><h4>Modern Villa Construction</h4><p>Full civil + interior · 4,200 sq.ft</p></div>
+      </div>
+      <div class="project reveal reveal-delay-1">
+        <i class="fas fa-building icon-watermark"></i>
+        <div class="overlay"><span>Commercial</span><h4>Office Block Renovation</h4><p>Dealing + labour supply · Phase 2</p></div>
+      </div>
+      <div class="project reveal reveal-delay-2">
+        <i class="fas fa-couch icon-watermark"></i>
+        <div class="overlay"><span>Interior</span><h4>Luxury Living Room POP</h4><p>False ceiling + texture paint</p></div>
+      </div>
+      <div class="project reveal">
+        <i class="fas fa-paint-roller icon-watermark"></i>
+        <div class="overlay"><span>Finishing</span><h4>Apartment Full Repaint</h4><p>Premium interior emulsion</p></div>
+      </div>
+      <div class="project reveal reveal-delay-1">
+        <i class="fas fa-warehouse icon-watermark"></i>
+        <div class="overlay"><span>Industrial</span><h4>Warehouse Shed Build</h4><p>Steel structure + labour crew</p></div>
+      </div>
+      <div class="project reveal reveal-delay-2">
+        <i class="fas fa-kitchen-set icon-watermark"></i>
+        <div class="overlay"><span>Interior</span><h4>Modular Kitchen Design</h4><p>Custom cabinetry + POP</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TESTIMONIALS ================= -->
+<section class="testimonials">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-tag">Client Voices</div>
+      <h2>Trusted by Families<br>and Businesses Alike.</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <p>"Solid-Edge handled everything — cement, steel, labour and even the final paint. I didn't have to chase anyone. Amjad bhai kept his word on every deadline."</p>
+        <div class="testi-author"><div class="init">RK</div><div><h5>Rahul Kumar</h5><span>Homeowner, Patna</span></div></div>
+      </div>
+      <div class="testi-card reveal reveal-delay-1">
+        <div class="stars">★★★★★</div>
+        <p>"We needed 40 labourers within two days for a commercial site. Solid-Edge delivered a supervised crew the very next morning. Absolute lifesavers."</p>
+        <div class="testi-author"><div class="init">SM</div><div><h5>S. Mehta</h5><span>Project Contractor</span></div></div>
+      </div>
+      <div class="testi-card reveal reveal-delay-2">
+        <div class="stars">★★★★★</div>
+        <p>"The POP false ceiling and texture paint work in our living room is stunning. Everyone who visits asks who did it. Quality is genuinely premium."</p>
+        <div class="testi-author"><div class="init">AF</div><div><h5>Ayesha Fatima</h5><span>Interior Client</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section id="contact">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-tag">Get In Touch</div>
+      <h2>Let's Build Something<br>Solid Together.</h2>
+      <p>Tell us about your project and we'll get back with a clear, no-obligation quote.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="contact-item reveal">
+          <div class="ci"><i class="fas fa-user-tie"></i></div>
+          <div><h4>Founder</h4><p>Amjad Ali</p></div>
+        </div>
+        <div class="contact-item reveal reveal-delay-1">
+          <div class="ci"><i class="fas fa-phone"></i></div>
+          <div><h4>Call / WhatsApp</h4><p><a href="tel:+919690727809">+91 9690727809</a></p></div>
+        </div>
+        <div class="contact-item reveal reveal-delay-2">
+          <div class="ci"><i class="fas fa-envelope"></i></div>
+          <div><h4>Email</h4><p><a href="mailto:info@solidedgeconstruction.com">info@solidedgeconstruction.com</a></p></div>
+        </div>
+        <div class="contact-item reveal reveal-delay-3">
+          <div class="ci"><i class="fas fa-location-dot"></i></div>
+          <div><h4>Office</h4><p>Solid-Edge Construction, Main Road,<br>Your City, India</p></div>
+        </div>
+      </div>
+
+      <div class="form-card reveal reveal-delay-1">
+        <form id="quoteForm" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Full Name</label>
+              <input type="text" id="name" name="name" placeholder="Your name" required>
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone</label>
+              <input type="tel" id="phone" name="phone" placeholder="+91 XXXXX XXXXX" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" placeholder="you@email.com">
+            </div>
+            <div class="form-group">
+              <label for="service">Service Needed</label>
+              <select id="service" name="service" required>
+                <option value="">Select a service</option>
+                <option>Dealing (Materials)</option>
+                <option>Labour Supply</option>
+                <option>Paint / POP / Interior</option>
+                <option>Full Construction</option>
+                <option>Design & Planning</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="message">Project Details</label>
+            <textarea id="message" name="message" placeholder="Tell us about your project, location and timeline..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Send Enquiry</button>
+          <div class="form-status" id="formStatus"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="logo">
+          <span class="logo-mark"><i class="fas fa-hard-hat"></i></span>
+          Solid<em>-Edge</em>
+        </a>
+        <p>Your complete construction partner — material dealing, skilled labour supply, and premium paint, POP & interior finishing. Founded by Amjad Ali.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://wa.me/919690727809" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Services</h5>
+        <ul>
+          <li><a href="#services">Material Dealing</a></li>
+          <li><a href="#services">Labour Supply</a></li>
+          <li><a href="#services">Paint & POP</a></li>
+          <li><a href="#services">Interior Work</a></li>
+          <li><a href="#services">Civil Construction</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#why">Why Us</a></li>
+          <li><a href="#founder">Founder</a></li>
+          <li><a href="#process">Our Process</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Contact</h5>
+        <ul>
+          <li><a href="tel:+919690727809"><i class="fas fa-phone" style="margin-right:.5rem;color:var(--gold)"></i> +91 9690727809</a></li>
+          <li><a href="mailto:info@solidedgeconstruction.com"><i class="fas fa-envelope" style="margin-right:.5rem;color:var(--gold)"></i> Email Us</a></li>
+          <li><a href="#contact"><i class="fas fa-location-dot" style="margin-right:.5rem;color:var(--gold)"></i> Your City, India</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; <span id="year"></span> Solid-Edge Construction. All rights reserved.</p>
+      <p>Founded by <span>Amjad Ali</span> · Build. Supply. Transform.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= FLOATING BUTTONS ================= -->
+<div class="float-btns">
+  <a href="https://wa.me/919690727809" target="_blank" rel="noopener" class="float-btn float-wa" aria-label="Chat on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+  <button class="float-btn float-top" id="backTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Year ---------- */
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ---------- Header scroll + progress bar ---------- */
+  const header = document.getElementById('header');
+  const progress = document.getElementById('progress');
+  const backTop = document.getElementById('backTop');
+
+  function onScroll(){
+    const y = window.scrollY;
+    header.classList.toggle('scrolled', y > 60);
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (docH > 0 ? (y / docH) * 100 : 0) + '%';
+    backTop.classList.toggle('show', y > 600);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  /* ---------- Back to top ---------- */
+  backTop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+  /* ---------- Mobile menu ---------- */
+  const burger = document.getElementById('burger');
+  const navLinks = document.getElementById('navLinks');
+  burger.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+    burger.innerHTML = navLinks.classList.contains('open')
+      ? '<i class="fas fa-times"></i>'
+      : '<i class="fas fa-bars"></i>';
+  });
+  navLinks.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      burger.innerHTML = '<i class="fas fa-bars"></i>';
+    });
+  });
+
+  /* ---------- Reveal on scroll (IntersectionObserver) ---------- */
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('active');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, {threshold: 0.12, rootMargin: '0px 0px -40px 0px'});
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  /* ---------- Animated counters ---------- */
+  const counters = document.querySelectorAll('.counter');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(!entry.isIntersecting) return;
+      const el = entry.target;
+      const target = parseInt(el.dataset.target, 10);
+      const duration = 1800;
+      const start = performance.now();
+      function tick(now){
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+        el.textContent = Math.floor(eased * target);
+        if(p < 1) requestAnimationFrame(tick);
+        else el.textContent = target;
+      }
+      requestAnimationFrame(tick);
+      counterObserver.unobserve(el);
+    });
+  }, {threshold: 0.5});
+  counters.forEach(c => counterObserver.observe(c));
+
+  /* ---------- Contact form handling ---------- */
+  const form = document.getElementById('quoteForm');
+  const status = document.getElementById('formStatus');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = form.name.value.trim();
+    const phone = form.phone.value.trim();
+    const service = form.service.value;
+    const message = form.message.value.trim();
+
+    if(!name || !phone || !service || !message){
+      status.style.color = '#ff6b6b';
+      status.textContent = 'Please fill in all required fields.';
+      return;
+    }
+    if(!/^[0-9+\-\s()]{7,15}$/.test(phone)){
+      status.style.color = '#ff6b6b';
+      status.textContent = 'Please enter a valid phone number.';
+      return;
+    }
+
+    status.style.color = 'var(--gold)';
+    status.textContent = 'Sending your enquiry...';
+
+    // Simulate async send (replace with real backend / email service)
+    setTimeout(() => {
+      status.textContent = '✅ Thank you, ' + name + '! Our team will contact you shortly.';
+      form.reset();
+      setTimeout(() => { status.textContent = ''; }, 6000);
+    }, 900);
+  });
+
+  /* ---------- Smooth scroll for anchor links (offset for fixed header) ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e){
+      const id = this.getAttribute('href');
+      if(id === '#') return;
+      const target = document.querySelector(id);
+      if(!target) return;
+      e.preventDefault();
+      const offset = header.offsetHeight + 10;
+      const top = target.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({top, behavior:'smooth'});
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
